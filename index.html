@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dapoer Jadoel - Resep Masakan Nusantara</title>
+    
+    <!-- Menghubungkan Google Fonts untuk gaya tulisan yang lebih tradisional -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- GAYA UMUM & TEMA TRADISIONAL --- */
+        :root {
+            --coklat-tua: #5D4037;
+            --coklat-muda: #A1887F;
+            --krem: #FFF8E1;
+            --hijau-daun: #689F38;
+            --merah-sambal: #D84315;
+            --abu-abu-teks: #616161;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--krem);
+            margin: 0;
+            padding: 0;
+            color: var(--abu-abu-teks);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background-color: var(--coklat-tua);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 4rem;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+        }
+
+        /* --- BAGIAN PENELUSURAN --- */
+        #search-section {
+            padding: 30px 0;
+            text-align: center;
+            background-color: #fff;
+            border-bottom: 2px solid var(--coklat-muda);
+        }
+
+        #searchInput {
+            width: 80%;
+            max-width: 500px;
+            padding: 15px;
+            font-size: 1rem;
+            border: 2px solid var(--coklat-muda);
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--coklat-tua);
+        }
+
+        /* --- GRID RESEP (INDEKS) --- */
+        #recipe-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            padding: 40px 0;
+        }
+
+        .recipe-card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .recipe-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .recipe-card-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .recipe-card h3 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2rem;
+            color: var(--coklat-tua);
+            margin: 0 0 10px 0;
+        }
+
+        .recipe-card p {
+            font-size: 0.95rem;
+            color: var(--abu-abu-teks);
+            flex-grow: 1;
+        }
+
+        .view-recipe-btn {
+            background-color: var(--hijau-daun);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 15px;
+        }
+
+        .view-recipe-btn:hover {
+            background-color: #558B2F;
+        }
+
+        /* --- MODAL (POPUP DETAIL RESEP) --- */
+        .modal {
+            display: none; /* Tersembunyi secara default */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: var(--krem);
+            margin: 5% auto;
+            padding: 30px;
+            border: 2px solid var(--coklat-muda);
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.4s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-btn {
+            color: var(--coklat-tua);
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: var(--merah-sambal);
+        }
+
+        .modal-body h2 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 3rem;
+            color: var(--coklat-tua);
+            border-bottom: 3px solid var(--coklat-muda);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .modal-body h3 {
+            color: var(--coklat-tua);
+            border-bottom: 2px solid var(--coklat-muda);
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+
+        .modal-body ul, .modal-body ol {
+            padding-left: 20px;
+        }
+
+        .modal-body li {
+            margin-bottom: 8px;
+        }
+        
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--coklat-tua);
+            color: white;
+            margin-top: 40px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>Dapoer Jadoel</h1>
+            <p>Kumpulan Resep Masakan Nusantara Legendaris</p>
+        </div>
+    </header>
+
+    <section id="search-section">
+        <div class="container">
+            <input type="text" id="searchInput" placeholder="Cari resep makanan atau minuman tradisional...">
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- Indeks/daftar resep akan dimuat di sini oleh JavaScript -->
+        <div id="recipe-container"></div>
+    </main>
+
+    <!-- Modal untuk menampilkan detail resep -->
+    <div id="recipe-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 Dapoer Jadoel. Semua hak dilindungi. Dibuat dengan <span style="color: var(--merah-sambal);">&#9829;</span> untuk cita rasa Indonesia.</p>
+    </footer>
+
+    <script>
+        // --- DATABASE RESEP (Data Mentah) ---
+        // Anda bisa menambahkan resep baru di sini
+        const recipes = [
+            {
+                id: 'rendang',
+                name: 'Rendang Padang',
+                image: 'https://images.unsplash.com/photo-1574252361949-3c7961fa4de6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
+                description: 'Masakan daging dengan bumbu rempah kaya yang khas dari Minangkabau.',
+                ingredients: [
+                    '1 kg daging sapi, potong sesuai selera',
+                    '3 liter santan dari 2 butir kelapa',
+                    '2 kg cabai merah (haluskan)',
+                    '1 kg bawang merah',
+                    '1/2 kg bawang putih',
+                    '5 ruas jari lengkuas',
+                    '5 batang serai',
+                    '5 lembar daun jeruk',
+                    '3 lembar daun kunyit',
+                    'Garam dan gula secukupnya'
+                ],
+                tools: [
+                    'Panci besar atau kuali',
+                    'Pengaduk',
+                    'Pisau dan talenan',
+                    'Kompor'
+                ],
+                steps: [
+                    'Haluskan bumbu: cabai, bawang merah, bawang putih, dan lengkuas.',
+                    'Tumis bumbu halus hingga harum, masukkan serai, daun jeruk, dan daun kunyit.',
+                    'Masukkan potongan daging sapi, aduk hingga berubah warna.',
+                    'Tuang santan sedikit demi sedikit sambil diaduk hingga mendidih.',
+                    'Kecilkan api, masak dengan api kecil sambil sesekali diaduk agar tidak gosong.',
+                    'Masak hingga bumbu meresap dan santan mengering (berserat). Proses ini memakan waktu sekitar 3-4 jam.',
+                    'Rendang siap disajikan.'
+                ]
+            },
+            {
+                id: 'sate-ayam',
+                name: 'Sate Ayam Madura',
+                image: 'https://images.unsplash.com/photo-1562967916-eb82221dfb92?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
+                description: 'Tusukan daging ayam dengan bumbu kacang yang gurih dan manis.',
+                ingredients: [
+                    '500 gr daging ayam fillet, potong dadu',
+                    '15 tusuk sate',
+                    'Bumbu Rujak: 10 cabai rawit, 5 bawang merah, 3 siung bawang putih, gula merah, garam',
+                    'Bumbu Kacang: 250 gr kacang tanah goreng, 5 siung bawang putih, 3 cabai merah, gula merah, garam, air',
+                    'Kecap manis, jeruk limau'
+                ],
+                tools: [
+                    'Tusukan sate',
+                    'Mangkuk untuk merendam',
+                    'Bakaran atau pemanggang',
+                    'Spatula untuk olesan'
+                ],
+                steps: [
+                    'Marinasi ayam dengan bumbu rujak yang sudah dihaluskan, diamkan minimal 30 menit.',
+                    'Tusuk potongan ayam ke dalam tusuk sate.',
+                    'Haluskan semua bahan bumbu kacang, beri sedikit air panas hingga tekstur pas.',
+                    'Bakar sate di atas arang panas sambil sesekali dioles minyak atau sisa bumbu marinasi.',
+                    'Setelah matang, angkat sate.',
+                    'Siram dengan bumbu kacang, kecap manis, dan perasan jeruk limau. Sajikan.'
+                ]
+            },
+            {
+                id: 'gado-gado',
+                name: 'Gado-Gado Jakarta',
+                image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
+                description: 'Salad sayuran rebus dengan bumbu kacang yang lezat, lengkap dengan telur dan kerupuk.',
+                ingredients: [
+                    '100 g kacang panjang, potong-potong',
+                    '100 g kol, iris tipis',
+                    '1 buah wortel, iris serong',
+                    '100 g tauge, buang akarnya',
+                    '1 buah labu siam, potong korek api',
+                    '2 butir telur rebus',
+                    'Bumbu Kacang: 150 gr kacang tanah goreng, 3 siung bawang putih, cabai, gula merah, garam, air asam jawa',
+                    'Kerupuk, bawang goreng'
+                ],
+                tools: [
+                    'Panci untuk merebus',
+                    'Saringan',
+                    'Mangkuk besar untuk mencampur',
+                    'Piring saji'
+                ],
+                steps: [
+                    'Rebus semua sayuran (kacang panjang, kol, wortel, labu siam) secara terpisah hingga matang tetapi renyah. Angkat dan tiriskan.',
+                    'Rebus tauge sebentar saja (sekitar 30 detik), angkat dan tiriskan.',
+                    'Haluskan bahan bumbu kacang, tambahkan air asam jawa dan sedikit air matang hingga kekentalan sedang.',
+                    'Penyajian: Tata sayuran rebus, telur rebus, dan kerupuk di piring.',
+                    'Siram dengan bumbu kacang di atasnya.',
+                    'Taburi dengan bawang goreng. Gado-gado siap dinikmati.'
+                ]
+            },
+            {
+                id: 'es-cendol',
+                name: 'Es Cendol Durian',
+                image: 'https://images.unsplash.com/photo-1629223833093-4f37c1e754db?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80',
+                description: 'Minuman segar dengan cendol kenyal, santan, gula merah, dan daging durian.',
+                ingredients: [
+                    '100 gr tepung hunkue',
+                    '50 gr tepung beras',
+                    '500 ml air',
+                    'Pewarna hijau (dari daun suji atau pasta)',
+                    '1 liter santan dari 1 butir kelapa',
+                    '1 lembar daun pandan',
+                    'Garam secukupnya',
+                    '250 gr gula merah, sisir',
+                    '150 ml air',
+                    'Daging durian secukupnya',
+                    'Es batu serut'
+                ],
+                tools: [
+                    'Cetakan cendol (cetakan saringan)',
+                    'Panci',
+                    'Mangkuk'
+                ],
+                steps: [
+                    'Buat Cendol: Campur tepung hunkue, tepung beras, air, dan pewarna hijau. Masak di atas api kecil sambil diaduk hingga kental dan mengkilap.',
+                    'Siapkan mangkuk berisi air es. Tuang adonan cendol ke dalam cetakan dan tekan-tekan di atas air es. Biarkan hingga mengeras.',
+                    'Buat Santan: Rebus santan dengan daun pandan dan sedikit garam sambil diaduk agar tidak pecah. Angkat dan dinginkan.',
+                    'Buat Kuah: Rebus gula merah dengan air hingga gula larut dan kental. Saring, dinginkan.',
+                    'Penyajian: Siapkan gelas, beri es batu serut. Tuang santan, lalu tuang kuah gula merah di sampingnya.',
+                    'Beri beberapa sendok cendol dan daging durian di atasnya. Es cendol siap dinikmati.'
+                ]
+            }
+        ];
+
+        // --- ELEMEN DOM YANG DIBUTUHKAN ---
+        const recipeContainer = document.getElementById('recipe-container');
+        const searchInput = document.getElementById('searchInput');
+        const modal = document.getElementById('recipe-modal');
+        const modalBody = document.getElementById('modal-body');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // --- FUNGSI UNTUK MENAMPILKAN KARTU RESEP ---
+        function displayRecipes(recipesToShow) {
+            // Kosongkan kontainer terlebih dahulu
+            recipeContainer.innerHTML = '';
+
+            if (recipesToShow.length === 0) {
+                recipeContainer.innerHTML = '<p style="text-align: center; font-size: 1.2rem; grid-column: 1/-1;">Resep tidak ditemukan. Coba kata kunci lain!</p>';
+                return;
+            }
+
+            // Loop untuk setiap resep dan buat kartunya
+            recipesToShow.forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+                card.innerHTML = `
+                    <img src="${recipe.image}" alt="${recipe.name}">
+                    <div class="recipe-card-content">
+                        <h3>${recipe.name}</h3>
+                        <p>${recipe.description}</p>
+                        <button class="view-recipe-btn" data-recipe-id="${recipe.id}">Lihat Resep &rarr;</button>
+                    </div>
+                `;
+                recipeContainer.appendChild(card);
+            });
+        }
+
+        // --- FUNGSI UNTUK MENAMPILKAN DETAIL RESEP DI MODAL ---
+        function showRecipeDetails(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+
+            // Buat daftar bahan, alat, dan langkah
+            const ingredientsList = recipe.ingredients.map(ing => `<li>${ing}</li>`).join('');
+            const toolsList = recipe.tools.map(tool => `<li>${tool}</li>`).join('');
+            const stepsList = recipe.steps.map(step => `<li>${step}</li>`).join('');
+
+            // Isi konten modal
+            modalBody.innerHTML = `
+                <h2>${recipe.name}</h2>
+                <img src="${recipe.image}" alt="${recipe.name}" style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+                
+                <h3>Bahan-bahan</h3>
+                <ul>${ingredientsList}</ul>
+
+                <h3>Alat Masak</h3>
+                <ul>${toolsList}</ul>
+
+                <h3>Cara Pembuatan</h3>
+                <ol>${stepsList}</ol>
+            `;
+
+            // Tampilkan modal
+            modal.style.display = 'block';
+        }
+
+        // --- EVENT LISTENER ---
+
+        // 1. Event untuk Pencarian
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredRecipes = recipes.filter(recipe => 
+                recipe.name.toLowerCase().includes(searchTerm) || 
+                recipe.description.toLowerCase().includes(searchTerm)
+            );
+            displayRecipes(filteredRecipes);
+        });
+
+        // 2. Event untuk Klik Tombol "Lihat Resep" (menggunakan Event Delegation)
+        recipeContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('view-recipe-btn')) {
+                const recipeId = e.target.getAttribute('data-recipe-id');
+                showRecipeDetails(recipeId);
+            }
+        });
+
+        // 3. Event untuk Menutup Modal
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // 4. Event untuk Menutup Modal saat Klik di Luar Konten Modal
+        window.addEventListener('click', (e) => {
+            if (e.target == modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // --- INISIALISASI HALAMAN ---
+        // Tampilkan semua resep saat halaman pertama kali dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            displayRecipes(recipes);
+        });
+
+    </script>
+</body>
+</html>
